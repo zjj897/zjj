@@ -947,7 +947,7 @@ workflows:
             "IFJlbGVhc2U7CgkJfTsKLyogRW5kIFhDQ29uZmlndXJhdGlvbkxpc3Qgc2VjdGlvbiAqLwoJfTsK" \
             "CXJvb3RPYmplY3QgPSBBMTAwMDAwMDAwMDAwMDAwMDAwMDAwMDEgLyogUHJvamVjdCBvYmplY3Qg" \
             "Ki87Cn0K" | base64 -d > "T2CAN-iOS.xcodeproj/project.pbxproj"
-          mkdir -p "T2CAN-iOS/T2CAN-iOS/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "T2CAN-iOS/Assets.xcassets/AppIcon.appiconset"
           printf %s "iVBORw0KGgoAAAANSUhEUgAABAAAAAQACAMAAABIw9uxAAADAFBMVEXy8vbo8fft6ObJ5fSj4PXa" \
             "xLjSoYGRx+uNpMdPzvEyvek9sOIEr99anNggndUBodcBl9C8hmSgfW53hqN8dX9Qh8YxhspOdacv" \
             "db0Qi8gAjM4Air0Qf74Af7sadbkIdbkBdrwAdaeXaE+HY1J9X1VwYWluUlBTZo1aX25UUm5bUFQ5" \
@@ -8724,11 +8724,11 @@ workflows:
             "B/wm+I94djI0U4MO+Zj89PT29ydzogRQAPgLMnpB5c0/jQIA5mb+8F/+43888e9OnHYsoIdg6b5E" \
             "UAEEA/hf/+vPwgDKxSWQfA4ZpgYd/3CPzS+mEgt4ygcxeYSlDgCAyqojiwD0IXe8y8X/g6l//G//" \
             "/N8f/I//8eDTT/+/T1fdDfWU8b8tAGxsBYCKIsC2FKBlCwU4vG0VoDIJeJEeaEcEAAYQAf5/N/ek" \
-            "vhayt5MAAAAASUVORK5CYII=" | base64 -d > "T2CAN-iOS/T2CAN-iOS/Assets.xcassets/AppIcon.png"
+            "vhayt5MAAAAASUVORK5CYII=" | base64 -d > "T2CAN-iOS/Assets.xcassets/AppIcon.png"
           printf %s "ewogICJpbWFnZXMiOiBbCiAgICB7CiAgICAgICJmaWxlbmFtZSI6ICJBcHBJY29uLnBuZyIsCiAg" \
             "ICAgICJpZGlvbSI6ICJ1bml2ZXJzYWwiLAogICAgICAicGxhdGZvcm0iOiAiaW9zIiwKICAgICAg" \
             "InNpemUiOiAiMTAyNHgxMDI0IgogICAgfQogIF0sCiAgImluZm8iOiB7CiAgICAiYXV0aG9yIjog" \
-            "Inhjb2RlIiwKICAgICJ2ZXJzaW9uIjogMQogIH0KfQ==" | base64 -d > "T2CAN-iOS/T2CAN-iOS/Assets.xcassets/AppIcon.appiconset/Contents.json"
+            "Inhjb2RlIiwKICAgICJ2ZXJzaW9uIjogMQogIH0KfQ==" | base64 -d > "T2CAN-iOS/Assets.xcassets/AppIcon.appiconset/Contents.json"
       - name: Build unsigned app
         script: |
           set -e

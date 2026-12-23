@@ -188,6 +188,7 @@ struct SettingsView: View {
     @EnvironmentObject var ble: BleManager
     @State private var showWifiConfirm = false
     @State private var showRebootConfirm = false
+    @State private var showRestoreConfirm = false
 
     var body: some View {
         ScrollView {
@@ -220,6 +221,32 @@ struct SettingsView: View {
                         Button("断开连接") { ble.disconnect() }
                             .font(.caption).foregroundColor(.red)
                     }
+                }
+
+                Card {
+                    Text("服务模式 · 恢复 TLSSC").font(.headline)
+                    Text("当前：\(ble.status.restore ? "已开启" : "关闭")")
+                        .font(.caption).foregroundColor(.secondary)
+                    HStack {
+                        Text("恢复 TLSSC 覆盖")
+                            .font(.system(size: 14))
+                        Spacer()
+                        Button(ble.status.restore ? "关闭" : "开启") {
+                            if ble.status.restore {
+                                ble.setTlsscRestore(false)
+                                ble.log("恢复 TLSSC → 关闭")
+                            } else {
+                                showRestoreConfirm = true
+                            }
+                        }
+                        .font(.caption.bold())
+                        .frame(width: 52, height: 26)
+                        .foregroundColor(.white)
+                        .background(ble.status.restore ? Color.red : Color.gray)
+                        .cornerRadius(13)
+                    }
+                    Text("仅当前车型支持时生效；TLSSC 恢复覆盖可能导致封禁，请谨慎开启。")
+                        .font(.caption2).foregroundColor(.red.opacity(0.85))
                 }
 
                 Card {
@@ -260,6 +287,15 @@ struct SettingsView: View {
         .alert("重启 T2CAN 设备？", isPresented: $showRebootConfirm) {
             Button("取消", role: .cancel) {}
             Button("确认", role: .destructive) { ble.rebootDevice() }
+        }
+        .alert("确认开启「恢复 TLSSC」？", isPresented: $showRestoreConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("确认开启", role: .destructive) {
+                ble.setTlsscRestore(true)
+                ble.log("恢复 TLSSC → 开启")
+            }
+        } message: {
+            Text("TLSSC 恢复覆盖可能导致车辆封禁，仅限研究用途。确认已了解风险？")
         }
     }
 }

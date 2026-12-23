@@ -187,6 +187,7 @@ final class BleManager: NSObject, ObservableObject {
     func setSteeringHeat(_ cmd: String) { send("SWHEAT=" + cmd) }
     func setRearHeat(zone: String, mode: String) { send("RSEAT=" + zone + ":" + mode) }
     func setFeature(key: String, on: Bool) { send(key + (on ? "1" : "0")) }
+    func setTlsscRestore(_ on: Bool) { send("RESTORE=" + (on ? "1" : "0")) }
     func switchToWifi() { send("WIFI") }
     func rebootDevice() { send("REBOOT") }
     func requestStatus() { send("STATUS") }

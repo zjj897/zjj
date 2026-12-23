@@ -17195,7 +17195,7 @@ workflows:
             "ISBRUT2d6H19g4drxdK9rglF7ZAWxHlzJU6ZyNOyr0IaoD8ZCatKUXumTClTSf9gdUh0J1K2ZGPc" \
             "pudgZEv9YVwMGd+j/i/ETVvQ5soahntyT95AtwrroLnZi+kAYMARkILXSdy41QBuXgkukBAGlBrA" \
             "x29JEtg+Sb71eV7VHviObkCzA/KdrEeBbzUBoga4cxIAyEO63QTAi45AV8j5b6sBNgeCv8cYtK8B" \
-            "2n/XNcD/D6/X3OKVrpxBAAAAAElFTkSuQmCC" | base64 -d > "T2CAN-iOS/Assets.xcassets/AppIcon.png"
+            "2n/XNcD/D6/X3OKVrpxBAAAAAElFTkSuQmCC" | base64 -d > "T2CAN-iOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png"
           printf %s "ewogICJpbWFnZXMiOiBbCiAgICB7CiAgICAgICJmaWxlbmFtZSI6ICJBcHBJY29uLnBuZyIsCiAg" \
             "ICAgICJpZGlvbSI6ICJ1bml2ZXJzYWwiLAogICAgICAicGxhdGZvcm0iOiAiaW9zIiwKICAgICAg" \
             "InNpemUiOiAiMTAyNHgxMDI0IgogICAgfQogIF0sCiAgImluZm8iOiB7CiAgICAiYXV0aG9yIjog" \

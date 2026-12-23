@@ -1,0 +1,86 @@
+name: Auto Retry T2CAN IPA Build
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */4 * * *'
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: t2can-auto-retry
+  cancel-in-progress: false
+
+jobs:
+  orchestrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Loop until macOS runner succeeds
+        env:
+          GH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+        run: |
+          set -u
+          API=https://api.github.com/repos/zjj897/zjj
+          AH="Authorization: Bearer $GH_TOKEN"
+          AHJ="Accept: application/vnd.github+json"
+          WF=.github/workflows/build-ipa.yml
+          mkdir -p out
+          deadline=$(( $(date +%s) + 320*60 ))
+          attempt=0
+          label=macos-15
+          while [ $(date +%s) -lt $deadline ]; do
+            attempt=$((attempt+1))
+            echo "=== attempt $attempt target=$label ==="
+            json=$(curl -s -H "$AH" -H "$AHJ" "$API/contents/$WF")
+            cur=$(printf '%s' "$json" | jq -r '.content' | base64 -d | grep -o 'runs-on: [^ ]*' | awk '{print $2}' | head -n1)
+            if [ "$cur" != "$label" ]; then
+              sha=$(printf '%s' "$json" | jq -r '.sha')
+              content=$(printf '%s' "$json" | jq -r '.content' | base64 -d | sed "s/runs-on: $cur/runs-on: $label/" | base64 -w0)
+              curl -s -o /dev/null -w "label switch %{http_code}\n" -X PUT -H "$AH" -H "$AHJ" \
+                -d "{\"message\":\"auto retry: $label\",\"content\":\"$content\",\"sha\":\"$sha\"}" "$API/contents/$WF"
+            fi
+            curl -s -o /dev/null -w "dispatch %{http_code}\n" -X POST -H "$AH" -H "$AHJ" \
+              -d '{"ref":"main"}' "$API/actions/workflows/build-ipa.yml/dispatches"
+            sleep 8
+            run_id=$(curl -s -H "$AH" -H "$AHJ" "$API/actions/workflows/build-ipa.yml/runs?per_page=1" | jq -r '.workflow_runs[0].id')
+            echo "run_id=$run_id"
+            waited=0
+            while [ $waited -lt 1020 ]; do
+              state=$(curl -s -H "$AH" -H "$AHJ" "$API/actions/runs/$run_id" | jq -r '.status + "/" + (.conclusion // "")')
+              echo "$(date +%T) $state"
+              if [ "${state%%/*}" = "completed" ]; then break; fi
+              sleep 20
+              waited=$((waited+20))
+            done
+            info=$(curl -s -H "$AH" -H "$AHJ" "$API/actions/runs/$run_id")
+            conclusion=$(printf '%s' "$info" | jq -r '.conclusion // ""')
+            if [ "$conclusion" = "success" ]; then
+              echo "BUILD SUCCEEDED"
+              aid=$(curl -s -H "$AH" -H "$AHJ" "$API/actions/runs/$run_id/artifacts" | jq -r '.artifacts[] | select(.name | test("ipa";"i")) | .id' | head -n1)
+              curl -sL -H "$AH" -H "$AHJ" "$API/actions/artifacts/$aid/zip" -o out/ipa.zip
+              unzip -o out/ipa.zip -d out/unz
+              find out/unz -name '*.ipa' -exec cp {} out/T2CAN-unsigned.ipa \;
+              ls -lh out/T2CAN-unsigned.ipa
+              exit 0
+            fi
+            steps=$(curl -s -H "$AH" -H "$AHJ" "$API/actions/runs/$run_id/jobs" | jq '[.jobs[].steps[]] | length')
+            echo "conclusion=$conclusion steps=$steps"
+            if [ "$steps" -gt 0 ]; then
+              echo "REAL BUILD FAILURE - stop"
+              exit 1
+            fi
+            if [ "$label" = "macos-15" ]; then label=macos-15-intel; else label=macos-15; fi
+            sleep 10
+          done
+          echo "TIMEOUT without runner"
+          exit 2
+      - name: Upload IPA
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: T2CAN-unsigned-ipa-auto
+          path: out/T2CAN-unsigned.ipa
+          retention-days: 30

@@ -20,15 +20,29 @@ struct DeviceStatus {
     var swhSup: Bool = false
     var swh: Int = -1
     var swhStk: String = "-"
+    var swhRx: Int = 0
     var swhTx: Int = 0
+    var swhDc: Int = 0
     var cfgTx: Int = 0
     var rsh: [Int] = [-1, -1, -1]
     var rshStk: [Int] = [-1, -1, -1]
+    var rshRx: Int = 0
     var rshTx: Int = 0
+    var r331Ok: Int = 0
+    var r331Rx: Int = 0
+    var bms: Bool = false
+    var full: Double = 0
+    var bol: Double = 0
+    var rem: Double = 0
+    var buf: Double = 0
+    var dMv: Int = 0
+    var cMax: Double = 0
+    var cMin: Double = 0
+    var tMax: Double = 0
+    var tMin: Double = 0
     var soc: Double = 0
     var v: Double = 0
     var kw: Double = 0
-    var rem: Double = 0
 }
 
 // MARK: - BLE 管理器（CoreBluetooth 直连，无需任何浏览器）
@@ -51,6 +65,7 @@ final class BleManager: NSObject, ObservableObject {
     @Published var connState = "未连接"
     @Published var deviceName = ""
     @Published var status = DeviceStatus()
+    @Published var voltageSamples: [Double] = []
     @Published var logs: [String] = []
     @Published var password: String {
         didSet { UserDefaults.standard.set(password, forKey: "t2can_pin") }
@@ -189,6 +204,7 @@ final class BleManager: NSObject, ObservableObject {
     func setFeature(key: String, on: Bool) { send(key + (on ? "1" : "0")) }
     func setTlsscRestore(_ on: Bool) { send("RESTORE=" + (on ? "1" : "0")) }
     func switchToWifi() { send("WIFI") }
+    func switchToWifiOnce() { send("WIFI_ONCE") }
     func rebootDevice() { send("REBOOT") }
     func requestStatus() { send("STATUS") }
 
@@ -252,7 +268,9 @@ final class BleManager: NSObject, ObservableObject {
         s.swhSup = i("swhSup") == 1
         s.swh = i("swh")
         s.swhStk = (obj["swhStk"] as? String) ?? "-"
+        s.swhRx = i("swhRx")
         s.swhTx = i("swhTx")
+        s.swhDc = i("swhDc")
         s.cfgTx = i("cfgTx")
         if let arr = obj["rsh"] as? [Int], arr.count >= 3 {
             s.rsh = Array(arr.prefix(3))
@@ -260,12 +278,28 @@ final class BleManager: NSObject, ObservableObject {
         if let arr = obj["rshStk"] as? [Int], arr.count >= 3 {
             s.rshStk = Array(arr.prefix(3))
         }
+        s.rshRx = i("rshRx")
         s.rshTx = i("rshTx")
+        s.r331Ok = i("r331Ok")
+        s.r331Rx = i("r331Rx")
+        s.bms = i("bms") == 1
+        s.full = d("full")
+        s.bol = d("bol")
+        s.rem = d("rem")
+        s.buf = d("buf")
+        s.dMv = i("dMv")
+        s.cMax = d("cMax")
+        s.cMin = d("cMin")
+        s.tMax = d("tMax")
+        s.tMin = d("tMin")
         s.soc = d("soc")
         s.v = d("v")
         s.kw = d("kw")
-        s.rem = d("rem")
         status = s
+        if s.v > 0 {
+            voltageSamples.append(s.v)
+            if voltageSamples.count > 12 { voltageSamples.removeFirst(voltageSamples.count - 12) }
+        }
     }
 }
 
